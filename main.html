@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f5f7">
+    <meta name="description" content="HomePod — умная колонка с пространственным звуком и встроенным ИИ-ассистентом.">
+    <title>HomePod — звук, который понимает вас</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #1d1d1f;
+            background: #f5f5f7;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        * { box-sizing: border-box; }
+        body { margin: 0; min-width: 320px; }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; }
+
+        .navigation {
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 24px;
+            background: rgba(250, 250, 252, .82);
+            backdrop-filter: saturate(180%) blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .nav-inner {
+            width: min(100%, 980px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            font-size: 12px;
+            color: #424245;
+        }
+
+        .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; letter-spacing: -.3px; }
+        .brand-mark { width: 18px; height: 20px; color: #1d1d1f; }
+        .nav-links { display: flex; align-items: center; gap: 30px; }
+        .nav-links a { transition: color .2s ease; }
+        .nav-links a:hover { color: #0071e3; }
+        .nav-buy { border: 0; border-radius: 999px; padding: 7px 15px; color: #fff; background: #0071e3; cursor: pointer; transition: background .2s ease, transform .2s ease; }
+        .nav-buy:hover, .buy-button:hover { background: #0077ed; transform: scale(1.03); }
+
+        .hero {
+            min-height: 695px;
+            padding: 82px 24px 72px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse at 50% 70%, rgba(196, 209, 242, .52), transparent 34%),
+                linear-gradient(180deg, #f5f5f7 0%, #f8f8fa 100%);
+        }
+
+        .eyebrow { margin: 0 0 14px; color: #6e6e73; font-size: 14px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+        h1 { margin: 0; font-size: clamp(52px, 8vw, 92px); line-height: .98; font-weight: 700; letter-spacing: -.075em; }
+        .hero-copy { margin: 20px 0 0; color: #6e6e73; font-size: clamp(18px, 2.2vw, 23px); letter-spacing: -.025em; }
+        .hero-actions { display: flex; align-items: center; gap: 24px; margin-top: 25px; font-size: 17px; }
+        .text-link { color: #06c; }
+        .text-link:hover { text-decoration: underline; }
+        .hero-product { width: min(440px, 77vw); height: 255px; margin-top: 44px; position: relative; }
+        .hero-product::before { content: ""; position: absolute; inset: auto 7% 7px; height: 38px; border-radius: 50%; background: rgba(35, 44, 75, .2); filter: blur(25px); }
+        .hero-product .homepod-art { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 18px 22px rgba(34, 39, 57, .13)); }
+
+        @keyframes rise-in {
+            from { opacity: 0; transform: translateY(24px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .hero .eyebrow { animation: rise-in .7s ease-out both; }
+        .hero h1 { animation: rise-in .8s .08s ease-out both; }
+        .hero-copy { animation: rise-in .8s .16s ease-out both; }
+        .hero-actions { animation: rise-in .8s .24s ease-out both; }
+        .hero-product { animation: rise-in .9s .3s ease-out both; }
+
+        .reveal-target[data-reveal-delay="1"] { --reveal-delay: .12s; }
+        .reveal-target[data-reveal-delay="2"] { --reveal-delay: .24s; }
+        .reveal-target[data-reveal-delay="3"] { --reveal-delay: .36s; }
+        html.has-reveal .reveal-target {
+            opacity: 0;
+            transform: translateY(26px) scale(.99);
+            transition: opacity .75s cubic-bezier(.2, .65, .3, 1) var(--reveal-delay, 0s), transform .75s cubic-bezier(.2, .65, .3, 1) var(--reveal-delay, 0s);
+        }
+        html.has-reveal .reveal-target.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+        .product-card.is-visible .product-image .homepod-art { animation: rise-in .8s .16s ease-out both; }
+
+        .features-section { padding: 88px 24px 96px; background: #fff; }
+        .features-inner { width: min(100%, 980px); margin: auto; }
+        .features-heading { max-width: 650px; margin: 0 0 34px; }
+        .features-heading .eyebrow { margin-bottom: 12px; color: #6e6e73; }
+        .features-heading h2 { margin: 0; font-size: clamp(38px, 6vw, 64px); line-height: 1.02; letter-spacing: -.065em; }
+        .features-intro { max-width: 520px; margin: 16px 0 0; color: #6e6e73; font-size: 17px; line-height: 1.55; }
+        .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .feature-card { min-width: 0; min-height: 330px; padding: 27px; display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; background: #f5f5f7; }
+        .feature-card h3 { margin: 0; font-size: 23px; letter-spacing: -.045em; }
+        .feature-card p { margin: 9px 0 0; color: #6e6e73; font-size: 14px; line-height: 1.5; }
+        .audio-card { background: linear-gradient(145deg, #f3f5fb, #e8ebf5); }
+        .sound-visual { position: relative; min-height: 140px; margin: auto -8px -12px; display: grid; place-items: center; overflow: hidden; }
+        .sound-visual::before, .sound-visual::after { content: ""; position: absolute; width: 130px; height: 130px; border: 1px solid rgba(114, 132, 190, .22); border-radius: 50%; animation: sound-pulse 4s ease-out infinite; }
+        .sound-visual::after { animation-delay: 2s; }
+        .sound-core { width: 72px; height: 72px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .9); border-radius: 50%; color: #5b6590; background: rgba(255, 255, 255, .65); font-size: 17px; font-weight: 650; box-shadow: 0 8px 30px rgba(82, 98, 150, .12); }
+        @keyframes sound-pulse { from { transform: scale(.65); opacity: .8; } to { transform: scale(2.2); opacity: 0; } }
+        .assistant-card { background: linear-gradient(145deg, #f8f6ff, #f1eff8); }
+        .assistant-label { display: flex; align-items: center; gap: 7px; margin-bottom: 17px; color: #77718d; font-size: 12px; font-weight: 600; }
+        .assistant-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9c87dc; box-shadow: 0 0 12px rgba(156, 135, 220, .65); }
+        .assistant-reply { min-height: 94px; margin-top: 20px; padding: 15px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 16px; color: #555164; background: rgba(255, 255, 255, .72); font-size: 14px; line-height: 1.5; }
+        .assistant-prompts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+        .assistant-prompts button { padding: 7px 10px; border: 1px solid #dedbe9; border-radius: 999px; color: #5c5870; background: rgba(255, 255, 255, .65); font-size: 11px; cursor: pointer; transition: background .2s ease, border-color .2s ease; }
+        .assistant-prompts button:hover, .assistant-prompts button[aria-pressed="true"] { border-color: #9c87dc; background: #fff; }
+        .smart-card { grid-column: 1 / -1; min-height: 250px; background: linear-gradient(135deg, #f5f6f4, #edf1ed); }
+        .home-controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: auto -2px -3px; padding: 16px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 18px; background: rgba(255, 255, 255, .7); }
+        .home-control-status { display: flex; align-items: center; gap: 10px; color: #424245; font-size: 13px; font-weight: 550; }
+        .home-control-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; color: #688271; background: #e7eee8; font-size: 18px; }
+        .home-control-on { color: #6d9477; font-size: 12px; white-space: nowrap; }
+
+        .homepod-art { --shell-light: #f5f4f1; --shell-mid: #d9d8d5; --shell-dark: #a9a8a6; --top-glow: #f8f8ff; display: block; transition: filter .25s ease; }
+        .homepod-art[data-color="midnight"] { --shell-light: #46464b; --shell-mid: #252529; --shell-dark: #111114; --top-glow: #c9c5e8; }
+        .homepod-art[data-color="blue"] { --shell-light: #a8c9e6; --shell-mid: #6f9fc8; --shell-dark: #416d9a; --top-glow: #e2f2ff; }
+        .hero-product .speaker-shell { fill: url(#hero-shell-gradient); }
+        .product-image .speaker-shell { fill: url(#card-shell-gradient); }
+        .hero-product .speaker-mesh { fill: url(#hero-mesh-pattern); opacity: .48; }
+        .product-image .speaker-mesh { fill: url(#card-mesh-pattern); opacity: .48; }
+        .speaker-top { fill: #17171b; }
+        .speaker-top-glow { fill: var(--top-glow); opacity: .48; }
+        .speaker-highlight { fill: none; stroke: rgba(255, 255, 255, .37); stroke-width: 2; }
+
+        .product-section { padding: 24px 24px 96px; }
+        .section-heading { max-width: 980px; margin: 0 auto 25px; display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+        .section-heading h2 { margin: 0; font-size: clamp(28px, 4vw, 38px); letter-spacing: -.055em; }
+        .section-heading p { margin: 0 0 4px; color: #6e6e73; font-size: 14px; }
+        .product-card {
+            width: min(100%, 980px);
+            min-height: 300px;
+            margin: auto;
+            padding: 30px 42px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(260px, .82fr);
+            align-items: center;
+            gap: 28px;
+            overflow: hidden;
+            border-radius: 28px;
+            background: #fff;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, .035);
+        }
+
+        .product-image { min-width: 0; height: 250px; display: grid; place-items: center; border-radius: 20px; background: radial-gradient(ellipse, #edf0f7 0%, #fff 68%); }
+        .product-image .homepod-art { width: 100%; height: 100%; }
+        .product-details { padding: 8px 0; }
+        .new-label { display: inline-block; margin-bottom: 12px; color: #bf4800; font-size: 12px; font-weight: 600; }
+        .product-details h3 { margin: 0; font-size: 32px; letter-spacing: -.05em; }
+        .product-description { max-width: 390px; margin: 10px 0 18px; color: #6e6e73; font-size: 15px; line-height: 1.55; }
+        .color-picker { margin: 0 0 18px; }
+        .color-picker-label { display: block; margin-bottom: 9px; color: #424245; font-size: 13px; font-weight: 600; }
+        .color-options { display: flex; flex-wrap: wrap; gap: 9px; }
+        .color-option { min-height: 36px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px 5px 7px; border: 1px solid #d2d2d7; border-radius: 999px; color: #424245; background: #fff; font-size: 12px; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease; }
+        .color-option:hover { border-color: #86868b; }
+        .color-option[aria-pressed="true"] { border-color: #0071e3; box-shadow: 0 0 0 1px #0071e3; }
+        .color-swatch { width: 17px; height: 17px; border: 1px solid rgba(0, 0, 0, .13); border-radius: 50%; background: var(--swatch); }
+        .color-option[data-color="white"] { --swatch: linear-gradient(135deg, #fff, #deddd9); }
+        .color-option[data-color="midnight"] { --swatch: linear-gradient(135deg, #55555a, #111114); }
+        .color-option[data-color="blue"] { --swatch: linear-gradient(135deg, #b7d9f3, #5888b2); }
+        .color-note { margin: 8px 0 0; color: #86868b; font-size: 12px; }
+        .product-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .price { font-size: 19px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
+        .buy-button { border: 0; border-radius: 999px; padding: 10px 19px; color: #fff; background: #0071e3; cursor: pointer; transition: background .2s ease, transform .2s ease; white-space: nowrap; }
+        .fine-print { margin: 13px 0 0; color: #86868b; font-size: 12px; }
+        footer { padding: 20px 24px 30px; border-top: 1px solid #d2d2d7; color: #86868b; text-align: center; font-size: 12px; }
+
+        @media (max-width: 650px) {
+            .nav-inner { gap: 10px; }
+            .nav-links { gap: 14px; }
+            .nav-links a:first-child, .nav-links a:nth-child(2) { display: none; }
+            .hero { min-height: 620px; padding-top: 72px; }
+            .hero-product { margin-top: 42px; height: 220px; }
+            .features-section { padding: 68px 16px 72px; }
+            .feature-grid { grid-template-columns: 1fr; }
+            .feature-card { min-height: 300px; padding: 23px; }
+            .smart-card { grid-column: auto; min-height: 260px; }
+            .features-heading { margin-bottom: 26px; }
+            .product-section { padding: 24px 16px 70px; }
+            .section-heading { align-items: start; flex-direction: column; gap: 8px; }
+            .product-card { padding: 18px; grid-template-columns: 1fr; gap: 14px; }
+            .product-image { height: 220px; }
+            .product-details { padding: 4px 3px 8px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0ms !important; }
+            html.has-reveal .reveal-target { opacity: 1 !important; transform: none !important; transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navigation" aria-label="Главная навигация">
+        <div class="nav-inner">
+            <a class="brand" href="#home" aria-label="HomePod — на главную">
+                <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.8c0-2.2 1.8-3.3 1.9-3.4a4.2 4.2 0 0 0-3.3-1.8c-1.4-.2-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.7 1.1 8.9.7 1.1 1.6 2.3 2.8 2.2 1.1 0 1.5-.7 2.9-.7s1.8.7 3 .7c1.2 0 2-.9 2.7-2.1a9 9 0 0 0 1.2-2.5 3.9 3.9 0 0 1-2.2-3.5ZM14.2 6.2a4 4 0 0 0 1-2.9 4.1 4.1 0 0 0-2.7 1.4 3.8 3.8 0 0 0-1 2.8 3.4 3.4 0 0 0 2.7-1.3Z"/></svg>
+                <span>HomePod</span>
+            </a>
+            <div class="nav-links">
+                <a href="#home">Обзор</a>
+                <a href="#features">Возможности</a>
+                <a href="#buy">Купить</a>
+            </div>
+            <button class="nav-buy" type="button" onclick="document.querySelector('#buy').scrollIntoView({ behavior: 'smooth' })">Купить</button>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero" id="home" aria-labelledby="hero-title">
+            <p class="eyebrow">Знакомьтесь, HomePod</p>
+            <h1 id="hero-title">Дом звучит<br>по-новому.</h1>
+            <p class="hero-copy">Великолепный звук. Умный помощник.<br>И всё это — в одной колонке.</p>
+            <div class="hero-actions">
+                <a class="text-link" href="#features">Узнать больше <span aria-hidden="true">›</span></a>
+                <a class="text-link" href="#buy">Купить <span aria-hidden="true">›</span></a>
+            </div>
+            <div class="hero-product">
+                <svg class="homepod-art" data-color="white" viewBox="0 0 400 320" role="img" aria-labelledby="hero-speaker-title">
+                    <title id="hero-speaker-title">Колонка HomePod с сетчатым корпусом и сенсорной панелью</title>
+                    <defs>
+                        <linearGradient id="hero-shell-gradient" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0" stop-color="var(--shell-dark)" />
+                            <stop offset=".2" stop-color="var(--shell-light)" />
+                            <stop offset=".78" stop-color="var(--shell-mid)" />
+                            <stop offset="1" stop-color="var(--shell-dark)" />
+                        </linearGradient>
+                        <pattern id="hero-mesh-pattern" width="5" height="5" patternUnits="userSpaceOnUse">
+                            <circle cx="1" cy="1" r=".65" fill="var(--shell-dark)" />
+                            <circle cx="4" cy="4" r=".65" fill="var(--shell-light)" />
+                        </pattern>
+                    </defs>
+                    <ellipse cx="200" cy="282" rx="115" ry="16" fill="#202438" opacity=".1" />
+                    <path class="speaker-shell" d="M91 87c0-28 49-50 109-50s109 22 109 50v165c0 25-49 45-109 45S91 277 91 252Z" />
+                    <path class="speaker-mesh" d="M91 87c0-28 49-50 109-50s109 22 109 50v165c0 25-49 45-109 45S91 277 91 252Z" />
+                    <path class="speaker-highlight" d="M100 93c0-23 45-42 100-42" />
+                    <ellipse class="speaker-top" cx="200" cy="87" rx="109" ry="27" />
+                    <ellipse class="speaker-top-glow" cx="200" cy="84" rx="42" ry="9" />
+                    <circle cx="200" cy="84" r="3" fill="#fff" opacity=".8" />
+                </svg>
+            </div>
+        </section>
+
+        <section class="features-section" id="features" aria-labelledby="features-title">
+            <div class="features-inner">
+                <div class="features-heading">
+                    <p class="eyebrow reveal-target">Технологии, которые чувствуются</p>
+                    <h2 class="reveal-target" data-reveal-delay="1" id="features-title">Звучит как часть дома.</h2>
+                    <p class="features-intro reveal-target" data-reveal-delay="2">HomePad не просто играет музыку — он помогает настроить настроение, заботится о комфорте и всегда готов поддержать разговор.</p>
+                </div>
+                <div class="feature-grid">
+                    <article class="feature-card audio-card reveal-target">
+                        <h3>Комната становится сценой</h3>
+                        <p>Объёмный звук раскрывает детали любимых треков и мягко заполняет пространство вокруг.</p>
+                        <div class="sound-visual" aria-hidden="true"><span class="sound-core">360°</span></div>
+                    </article>
+                    <article class="feature-card assistant-card reveal-target" data-reveal-delay="1">
+                        <span class="assistant-label">Попробуйте спросить</span>
+                        <h3>Ассистент понимает вас</h3>
+                        <p>Выберите фразу и посмотрите, как может ответить HomePad.</p>
+                        <div class="assistant-reply" id="assistant-reply" aria-live="polite">Конечно. Включаю спокойный плейлист и приглушаю свет. Хорошего вечера!</div>
+                        <div class="assistant-prompts" role="group" aria-label="Примеры вопросов ассистенту">
+                            <button type="button" data-prompt="music" aria-pressed="true">Время отдохнуть</button>
+                            <button type="button" data-prompt="timer" aria-pressed="false">Поставь таймер</button>
+                            <button type="button" data-prompt="weather" aria-pressed="false">Погода сегодня</button>
+                        </div>
+                    </article>
+                    <article class="feature-card smart-card reveal-target" data-reveal-delay="2">
+                        <h3>Управляйте домом голосом</h3>
+                        <p>Скажите, что нужно — свет, уютный режим или напоминание. Остальное HomePad возьмёт на себя.</p>
+                        <div class="home-controls" aria-hidden="true">
+                            <span class="home-control-status"><span class="home-control-icon">☼</span>Гостиная · мягкий свет</span>
+                            <span class="home-control-on">Включено</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="product-section" id="buy" aria-labelledby="product-title">
+            <div class="section-heading">
+                <h2 class="reveal-target" id="product-title">Больше, чем музыка.</h2>
+                <p class="reveal-target" data-reveal-delay="1">Ваш новый любимый помощник уже здесь.</p>
+            </div>
+            <article class="product-card reveal-target">
+                <div class="product-image reveal-target">
+                    <svg class="homepod-art" data-color="white" viewBox="0 0 400 320" role="img" aria-labelledby="card-speaker-title">
+                        <title id="card-speaker-title">Колонка HomePod в выбранном цвете</title>
+                        <defs>
+                            <linearGradient id="card-shell-gradient" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0" stop-color="var(--shell-dark)" />
+                                <stop offset=".2" stop-color="var(--shell-light)" />
+                                <stop offset=".78" stop-color="var(--shell-mid)" />
+                                <stop offset="1" stop-color="var(--shell-dark)" />
+                            </linearGradient>
+                            <pattern id="card-mesh-pattern" width="5" height="5" patternUnits="userSpaceOnUse">
+                                <circle cx="1" cy="1" r=".65" fill="var(--shell-dark)" />
+                                <circle cx="4" cy="4" r=".65" fill="var(--shell-light)" />
+                            </pattern>
+                        </defs>
+                        <ellipse cx="200" cy="282" rx="115" ry="16" fill="#202438" opacity=".1" />
+                        <path class="speaker-shell" d="M91 87c0-28 49-50 109-50s109 22 109 50v165c0 25-49 45-109 45S91 277 91 252Z" />
+                        <path class="speaker-mesh" d="M91 87c0-28 49-50 109-50s109 22 109 50v165c0 25-49 45-109 45S91 277 91 252Z" />
+                        <path class="speaker-highlight" d="M100 93c0-23 45-42 100-42" />
+                        <ellipse class="speaker-top" cx="200" cy="87" rx="109" ry="27" />
+                        <ellipse class="speaker-top-glow" cx="200" cy="84" rx="42" ry="9" />
+                        <circle cx="200" cy="84" r="3" fill="#fff" opacity=".8" />
+                    </svg>
+                </div>
+                <div class="product-details reveal-target" data-reveal-delay="1">
+                    <span class="new-label">Новинка</span>
+                    <h3>HomePod</h3>
+                    <p class="product-description">Мягкий объёмный звук наполняет комнату любимыми песнями, а HomePod подстраивает звучание под пространство. Встроенный ИИ-ассистент понимает обычную речь: попросите подобрать музыку под настроение, поставить таймер, составить план дня или управлять умным домом. А когда нужна тишина, микрофон можно отключить одним касанием.</p>
+                    <div class="color-picker" aria-labelledby="color-picker-label">
+                        <span class="color-picker-label" id="color-picker-label">Выберите цвет: <span id="selected-color">Белый</span></span>
+                        <div class="color-options" role="group" aria-label="Цвет колонки">
+                            <button class="color-option" type="button" data-color="white" aria-pressed="true"><span class="color-swatch" aria-hidden="true"></span>Белый</button>
+                            <button class="color-option" type="button" data-color="midnight" aria-pressed="false"><span class="color-swatch" aria-hidden="true"></span>Тёмная ночь</button>
+                            <button class="color-option" type="button" data-color="blue" aria-pressed="false"><span class="color-swatch" aria-hidden="true"></span>Голубой</button>
+                        </div>
+                    </div>
+                    <div class="product-bottom">
+                        <span class="price">от 24 990 ₽</span>
+                        <button class="buy-button" type="button" onclick="this.textContent = 'Скоро в продаже'">Купить</button>
+                    </div>
+                    <p class="fine-print">Оплата частями — от 2 082 ₽ в месяц</p>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <footer class="reveal-target">HomePod — звук и технологии для вашего дома.</footer>
+    <script>
+        const colorNames = { white: 'Белый', midnight: 'Тёмная ночь', blue: 'Голубой' };
+        const colorOptions = document.querySelectorAll('.color-option');
+        const speakers = document.querySelectorAll('.homepod-art');
+        const selectedColor = document.querySelector('#selected-color');
+        const heroSpeakerTitle = document.querySelector('#hero-speaker-title');
+        const cardSpeakerTitle = document.querySelector('#card-speaker-title');
+        const revealTargets = document.querySelectorAll('.reveal-target');
+        const assistantReply = document.querySelector('#assistant-reply');
+        const assistantPrompts = document.querySelectorAll('.assistant-prompts button');
+        const assistantReplies = {
+            music: 'Конечно. Включаю спокойный плейлист и приглушаю свет. Хорошего вечера!',
+            timer: 'Готово — таймер на 10 минут. Я напомню, когда время выйдет.',
+            weather: 'Сегодня комфортная погода. Хотите, подскажу, что взять с собой?'
+        };
+
+        document.documentElement.classList.add('has-reveal');
+
+        if ('IntersectionObserver' in window) {
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            revealTargets.forEach((target) => revealObserver.observe(target));
+        } else {
+            revealTargets.forEach((target) => target.classList.add('is-visible'));
+        }
+
+        colorOptions.forEach((option) => {
+            option.addEventListener('click', () => {
+                const color = option.dataset.color;
+                speakers.forEach((speaker) => speaker.dataset.color = color);
+                colorOptions.forEach((colorOption) => colorOption.setAttribute('aria-pressed', String(colorOption === option)));
+                selectedColor.textContent = colorNames[color];
+                heroSpeakerTitle.textContent = `Колонка HomePod — ${colorNames[color].toLowerCase()} цвет`;
+                cardSpeakerTitle.textContent = `Колонка HomePod — ${colorNames[color].toLowerCase()} цвет`;
+            });
+        });
+
+        assistantPrompts.forEach((prompt) => {
+            prompt.addEventListener('click', () => {
+                assistantReply.textContent = assistantReplies[prompt.dataset.prompt];
+                assistantPrompts.forEach((button) => button.setAttribute('aria-pressed', String(button === prompt)));
+            });
+        });
+    </script>
+</body>
+</html>
